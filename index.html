@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>早高峰大作战 · 南京末日狂飙 V25.0</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header>
+ <div class="brand"><svg viewBox="0 0 60 38" fill="currentColor"><path d="M1 10H21L27 3H49L54 14L59 17L56 30H50A7 7 0 1 0 36 30H22A7 7 0 1 0 8 30H3L5 23H17L20 19H1L3 16H18L21 13H0ZM23 15H47L44 7H30Z" fill-rule="evenodd"/><circle cx="15" cy="30" r="5"/><circle cx="43" cy="30" r="5"/></svg><strong>早高峰<i>大作战</i></strong><button id="arena20">末日狂飙 <small>V25</small></button></div>
+ <div class="funds"><span><i class="coin">C</i><b id="cash"></b></span><span><i class="nut"></i><b id="parts"></b></span></div>
+ <button id="quality16" aria-label="切换画质">自动</button><button class="icon" id="audio" title="音效" aria-label="音效"></button>
+ <button class="icon" id="help" title="玩法说明" aria-label="玩法说明">?</button>
+</header>
+<div id="world">
+<canvas id="view"></canvas>
+<div id="skyui">
+ <div class="schedule"><div class="day"><b id="day"></b><div id="week"></div></div><div id="weather"></div></div>
+ <div class="route"><div><span data-icon="home"></span>家</div><i></i><div><span data-icon="school"></span>学校</div><i></i><div><span data-icon="company"></span>公司</div></div>
+ <button id="showKit">显示装备</button><div id="arrow"></div>
+ <button class="cycle" id="prev">‹</button><button class="cycle" id="next">›</button>
+</div>
+<div id="hud" hidden><div id="confetti20" hidden><i>数学 · 100</i><i>英语 · 98</i></div><div id="powers20" hidden><button id="ultimate20" title="U 变形"></button><button id="support20" title="Y 家庭支援"></button></div>
+ <div id="dest" class="glass"></div><canvas width="172" height="172" id="map"></canvas>
+ <button id="pause" class="glass" aria-label="暂停">Ⅱ</button>
+ <div id="helpers"><button id="navMode" class="glass">辅助转向 关</button><button class="glass" id="cameraMode">C 跟车</button><button id="reset" class="glass">回正</button></div><div id="bubble"></div>
+ <div id="gauges" class="glass"></div><div id="abilities"></div>
+ <div id="touch"><div id="wheel16" aria-label="左右拖动方向盘"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" stroke="#bacddd" stroke-width="8" fill="#0c1b30c9"/><path d="M9 46L50 54L91 46M50 52V91" stroke="#8da3bb" stroke-width="10"/><circle cx="50" cy="52" r="14" fill="#233750" stroke="#e5f6ff" stroke-width="3"/><path d="M50 3V14" stroke="#ffcc40" stroke-width="8"/></svg></div><button id="trigger16">机枪</button><button data-key=" ">漂移</button><div><button data-key="s">刹车</button><button data-key="w">油门</button></div></div>
+ <div id="tips">W 加速　 S 刹车 / 倒车　 A D 转向　 空格 漂移　 Shift 氮气　 C 视角　 H 挑战　 P 暂停</div>
+</div></div>
+<main id="lobby">
+ <div class="inner">
+ <div class="heading"><b><span data-icon="garage"></span>私人车库</b><button id="realRoads">秦淮实景</button><button id="district"></button><button id="inspect">360° 看车</button><button id="evening">夜归接送</button><button id="roam">城市漫游</button><button id="career">成长中心</button><span id="mission"></span><span class="kbd"><kbd>←</kbd> <kbd>→</kbd> 切换车辆</span></div>
+ <div id="cars"></div>
+ <footer><div class="load"><small>已装备</small><div id="gear"></div></div>
+ <button id="modify" class="secondary"><span data-icon="tool"></span>车辆改装</button>
+ <button id="go" class="primary">选路线 <span>❯❯</span></button></footer>
+ </div>
+</main>
+<dialog id="modal"></dialog>
+<script src="vendor/three.min.js"></script><script src="vendor/rounded.js"></script><script src="models.js"></script><script src="finish.js"></script><script src="visuals.js"></script><script src="qinhuai.js"></script><script src="family.js"></script><script src="scenes.js"></script><script src="events.js"></script><script src="drive.js"></script><script src="v2.js"></script><script src="traffic.js"></script><script src="handling.js"></script><script src="journey.js"></script><script src="garage.js"></script><script src="career.js"></script><script src="explore.js"></script><script src="night.js"></script><script src="effects.js"></script><script src="combat.js"></script><script src="immersion.js"></script><script src="rush.js"></script><script src="chassis.js"></script><script src="nanjing-data.js"></script><script src="nanjing.js"></script><script src="sprint16.js"></script><script src="brawl.js"></script><script src="storm.js"></script><script src="game.js"></script></body></html>
