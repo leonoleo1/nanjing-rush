@@ -268,3 +268,42 @@ body:has(#lobby[hidden]) #control30{display:none}
 #hud::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--speed30,0);background:repeating-conic-gradient(from 12deg at 50% 50%,transparent 0deg 19deg,#d5efff66 20deg 20.5deg,transparent 21deg 30deg);mask-image:radial-gradient(transparent 0 55%,black 85%)}
 #touch button{min-height:calc(45px * var(--touch30,1))}
 @media(max-width:480px){#control30{font-size:11px;padding:4px}#arena20{font-size:11px}}
+#tilt35{display:none}
+@media(pointer:coarse),(max-width:760px){
+ #tilt35{display:block;position:absolute;bottom:14px;left:16%;padding:8px;font-size:13px;z-index:6;touch-action:manipulation}
+ #tilt35[aria-pressed=true]{background:#167569;color:white}
+ #touch button[data-key=w]{min-width:clamp(82px,13vw,120px);height:78px;font-size:19px;border:2px solid #66f2ca;background:linear-gradient(#168b75,#085342);border-radius:20px;box-shadow:inset 0 -5px #012f31,0 3px 12px #04263777}
+ #touch button[data-key=w]:active{background:#21aa7e;transform:translateY(3px)}
+ #touch>div:last-child{display:flex;align-items:end}
+ #touch{bottom:calc(9px + env(safe-area-inset-bottom))}
+ #abilities{bottom:96px}
+}
+@media(orientation:portrait) and (max-width:760px){
+ #tilt35{bottom:calc(116px + 25vmin);left:3%}
+ #touch button[data-key=w]{min-width:21vw;height:82px}
+ #touch button:not([data-key=w]){min-width:40px;padding:0 6px}
+ #hud #arsenal{bottom:100px}
+}
+@media(orientation:landscape) and (max-height:560px){
+ #tilt35{bottom:63px;left:16%}
+ #hud #arsenal{left:37%;bottom:9px}
+ #hud #arsenal button{width:clamp(26px,4vw,36px)}
+ #powers20{bottom:96px}
+}
+#hud.route35 #trigger16{display:block}
+#hud.route35 #powers20{display:none}
+#battle35{width:20px;height:20px;vertical-align:middle;accent-color:#f7b832}
+#routeCannon{display:none}
+#hud.route35 #routeCannon{display:block;position:absolute;right:4%;bottom:104px;background:#83451a;font-size:15px}
+@media(orientation:landscape) and (max-width:780px){
+ #hud #arsenal{left:31%;gap:1px}
+ #hud #arsenal button{width:26px}
+ #touch{gap:3px}
+ #touch button:not([data-key=w]){min-width:43px;padding:0 6px}
+ #tilt35{left:20%}
+}
+@media(orientation:portrait) and (max-width:760px){
+ #tilt35{bottom:calc(140px + 25vmin + env(safe-area-inset-bottom))}
+ #touch{gap:1px}
+ #touch button{margin:1px}
+}

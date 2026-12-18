@@ -104,7 +104,7 @@ function chase(dt){
  a.position.set(p.x+Math.sin(dir)*u+Math.sin(rot)*r,0,p.z-Math.cos(dir)*u-Math.cos(rot)*r)
  a.rotation.y=-rot;a.visible=d<remaining(p)
  })
- roadReflections(p);spray(p,dt);if(!p.real&&!p.racing)combatFrame(p);movie25(p);renderStreet(p);record25(p)
+ roadReflections(p);spray(p,dt);if((!p.real||p.real.battle35&&!p.real.inGarage)&&!p.racing)combatFrame(p);movie25(p);renderStreet(p);record25(p)
  hud(nav)
 }
 function miniMap(p,n){
@@ -151,12 +151,13 @@ function drive(dt){
  if(modal.open||dt<=0)return
  if(p.run.slow>0){p.run.slow=Math.max(0,p.run.slow-dt);dt*=.38}
  pollPad(p)
+ steerPhone(p,dt)
  if(wheelPointer!==null)p.pad.steer=wheelAxis
  updateForecast(p,dt)
  if(dt>.04){let parts=Math.ceil(dt/.025);for(let j=0;j<parts;j++){p.t+=dt/parts;physics(dt/parts)}}
  else {p.t+=dt;physics(dt)}
  p.cd=p.cd.map(t=>Math.max(0,t-dt))
- if(p.real){njFrame(p);chase(dt);return}
+ if(p.real){routeBattle35(p,dt);njFrame(p);chase(dt);return}
  tick25(p,dt);chapter(p);chase(dt)
  if(round20(p,dt))return
  if(p.night)return nightTick(p)
@@ -215,10 +216,18 @@ function initTrip(route=0,accept=false,mode=null){
  else if(route!==-3)setGoal()
  if(route!==-3&&!trip.real&&!trip.roam&&!trip.night)say(['孩子　爸爸，前面堵车！试试装备键。','老婆　积水好深，咱们慢一点。','孩子　今天能堆雪人吗？','老婆　风好大，小心方向！','孩子　那只紫色怪兽是不是来上学的？','老婆　今天走路上班有点危险。','孩子　前面的楼怎么不见了？'][w],6)
  startCombat(trip);setupRun(trip);setupChassis(trip);polishDrive(trip);startImmersion(trip);initTraffic();initHandling(trip);if(trip.rank===4)trip.charge=100
- if(route===-3)enterNJ(trip)
+ if(route===-3){
+ enterNJ(trip)
+ if(trip.real.battle35){
+ setup20(trip,null);boot25(trip);trip.battle.root.visible=true
+ $('hud').classList.add('route35')
+ }
+ }
  else {setup20(trip,mode);boot25(trip)}
 }
 function clearTrip(){
+ stopTilt()
+ $('hud').classList.remove('route35')
  $('powers20').hidden=$('confetti20').hidden=true
  $('hud').classList.remove('race20','boss20','fixed20')
  stop16()
@@ -298,6 +307,7 @@ function useGear(n){
  if(id===10)p.boost=p.t+4
 }
 function recover(){
+ if(phoneTilt.enabled){resetTilt();trip.phoneAxis=0}
  let p=trip
  if(!p||modal.open)return
  if(p.real)return njReset(p)
@@ -394,6 +404,9 @@ function traffic(dt){
  }
  }
  }
+ tickEffects35(dt)
+}
+function tickEffects35(dt){
  for(let i=fx.length-1;i>=0;i--){
  let a=fx[i];a.t+=dt
  if(a.fragment){a.fragment.y-=dt*16;a.obj.position.addScaledVector(a.fragment,dt);if(a.obj.position.y<.1&&a.fragment.y<0){a.obj.position.y=.1;a.fragment.y*=-.36}

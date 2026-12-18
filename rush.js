@@ -450,7 +450,7 @@ for(const [key,name] of Object.entries(skillNames)){
 }
 canvas.addEventListener('pointerdown',e=>{
  if(e.pointerType!=='touch'||!trip||modal.open)return
- if(trip.real)return
+ if(trip.real&&!trip.real.battle35)return
  canvas.setPointerCapture(e.pointerId);pointGun(e)
  trip.aimFinger=e.pointerId;trip.locked=null
  fireInput.tap=fireInput.held=true

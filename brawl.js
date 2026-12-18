@@ -29,7 +29,7 @@ function menu20(){
  if(trip||leaving||inspectMode||modal.open)return
  const book=ledger20()
  modal.className='arena20'
- modal.innerHTML='<div class="shophead"><h2>南京极速狂暴 <small>V30.0</small></h2><button class="secondary">返回车库</button></div><p>当前觉醒 · '+forms20[state.car]+'　按 U 变形，按 Y 呼叫家人支援</p><div class="modes20"></div><h3>异兽图鉴　'+book.beasts.length+' / 7</h3><div class="dex20"></div><p>成就　'+(book.badges.join(' · ')||'击破异兽或完成七日接送解锁')+'</p>'
+ modal.innerHTML='<div class="shophead"><h2>南京终极狂飙 <small>V35.0</small></h2><button class="secondary">返回车库</button></div><p>当前觉醒 · '+forms20[state.car]+'　按 U 变形，按 Y 呼叫家人支援</p><div class="modes20"></div><h3>异兽图鉴　'+book.beasts.length+' / 7</h3><div class="dex20"></div><p>成就　'+(book.badges.join(' · ')||'击破异兽或完成七日接送解锁')+'</p>'
  modal.querySelector('button').onclick=()=>modal.close()
  const hub=document.createElement('button')
  hub.className='base25';hub.textContent='末日基地 · 新车与家人技能';hub.onclick=hub25
@@ -60,7 +60,7 @@ const ultimate20=$('ultimate20'),support20=$('support20')
 ultimate20.onclick=()=>special20(false)
 support20.onclick=()=>special20(true)
 function setup20(p,mode){
- if(p.real)return
+ if(p.real&&!p.real.battle35)return
  const book=ledger20()
  const a=p.arena={mode,rank:0,powers:{},next:300,energy:100,bond:55,active:0,wave:0,due:1,kills:0,score:0,eventAt:12,deck:[],timer:0,clean:p.hits}
  p.racing=mode==='race'
@@ -348,7 +348,7 @@ function progress20(p,dt){
 }
 function hud20(p){
  const a=p.arena
- if(!a)return
+ if(!a||p.real)return
  $('hud').classList.toggle('boss20',!!(p.run.boss?.hp&&!p.run.boss.fly))
  const mode=a.mode
  ultimate20.textContent=a.active>p.t?'觉醒 '+Math.ceil(a.active-p.t)+'s':'变形 '+Math.floor(a.energy)+'%'

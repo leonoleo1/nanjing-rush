@@ -196,7 +196,8 @@ function resolveBump(p,o){
  const vx=p.v*fx+p.sway*Math.cos(p.a)-ox,vz=p.v*fz+p.sway*Math.sin(p.a)-oz
  const closing=Math.max(0,vx*nx+vz*nz),tangent=vz*nx-vx*nz
  const mass=driving[state.car].mass*(state.car===2&&p.v>12?1.25:1),other=o.kind==='bus'?7.6:o.kind==='van'?3.4:1.48
- const impulse=1.11*closing/(1/mass+1/other)
+ const restitution=clamp(.24-closing*.009,.055,.22)
+ const impulse=(1+restitution)*closing/(1/mass+1/other)
  const drag=clamp(tangent*.16,-impulse*.27,impulse*.27)
  const ix=nx*impulse-nz*drag,iz=nz*impulse+nx*drag
  const scrape=Math.abs(tangent)>closing*1.35
@@ -217,6 +218,7 @@ function resolveBump(p,o){
  o.recontact=p.t+.42
  o.slide={vx:ox+ix/other,vz:oz+iz/other,spin,age,chain:0}
  o.speed=0
+ if(closing>13&&!scrape&&other<2){o.rollPower=closing*.72;o.rollStart=p.t}
  const separate=Math.max(0,depth)+.025
  o.x+=nx*separate;o.z+=nz*separate
 }

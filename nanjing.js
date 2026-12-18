@@ -155,7 +155,7 @@ function njPlanner(p=null){
  (p?'':('<label>出发<select id="njFrom">'+options+'</select></label>'))+
  '<label>目的地<select id="njTo">'+(p&&p.real.ids.length!==2?'':'<option value="-1">接送 · '+juniorSchools[school-4][2]+' → 新街口</option>')+options+'</select></label><label>路线<select id="njMode"><option>距离优先</option><option>主干道优先</option><option>少走桥隧</option></select></label>'+
  (p?'':'<label>天气<select id="njWeather"><option>晴天</option><option>暴雨</option><option>暴雪</option><option>台风</option></select></label><label><input id="njGarage" type="checkbox" checked> 地库起步</label>')+
- '<div id="njInfo"></div><button id="njLaunch" class="primary"></button></section></div><p>纯驾驶 · 无战斗与倒计时　N 辅助转向　M 重新选路　P 结算回库</p>'
+ '<div id="njInfo"></div><button id="njLaunch" class="primary"></button></section></div><p><label><input type="checkbox" id="battle35"> 路网突围 · 沿途异兽战斗</label>　N 辅助转向　M 重新选路　P 结算回库</p>'
  modal.querySelector('.close').onclick=()=>modal.close()
  if(!p)$('njFrom').value=start
  $('njTo').value=goal;$('njMode').selectedIndex=mode
@@ -173,10 +173,11 @@ function njPlanner(p=null){
  $('njLaunch').onclick=()=>{
  modal.close()
  if(p){p.real.mode=mode;p.real.ids=ids;njNavigate(p,from);return}
- routePlan={from,ids,mode,weather,garage}
+ routePlan={from,ids,mode,weather,garage,battle35:$('battle35').checked}
  depart(-3,false)
  }
  }
+ if(p)$('battle35').parentElement.hidden=true
  $('njForm').onchange=refresh;refresh();modal.showModal()
 }
 function njOrigin(p){
@@ -607,7 +608,14 @@ function njTraffic(p,dt){
  o.obj.position.set(o.x,h,o.z);o.obj.rotation.y=PI-o.a
  if(o.person)o.obj.rotation.z=o.bike?0:.05*Math.sin(p.t*7)
  else if(Math.abs(h-p.ground)<1.8&&dist(o,p)<2.26&&p.t>p.hit&&Math.abs(p.v)>3){
- if(!p.auto||keys.a||keys.d||p.pad.steer)impact(6,.38)
+ if(!p.auto||keys.a||keys.d||p.pad.steer){
+ const closing=Math.max(0,p.v-o.speed*Math.cos(p.a-o.a))
+ const mass=driving[state.car].mass
+ impact(6,clamp(closing/18,.12,.85),{dx:o.x-p.x,dz:o.z-p.z})
+ p.v*=1-Math.min(.42,closing*.024/mass)
+ o.speed+=Math.min(6,closing*mass*.23)
+ p.sway=clamp(p.sway+Math.sign((p.x-o.x)*Math.cos(p.a)+(p.z-o.z)*Math.sin(p.a))*closing*.18,-4,4)
+ }
  o.speed=Math.min(o.speed+4,20)
  }
  }

@@ -25,7 +25,7 @@ function stop16(){
 window.addEventListener('blur',stop16)
 new MutationObserver(stop16).observe(modal,{attributes:true,attributeFilter:['open']})
 trigger16.onpointerdown=e=>{
- if(!trip||trip.real||modal.open)return
+ if(!trip||trip.real&&!trip.real.battle35||modal.open)return
  gunPointer=e.pointerId;trigger16.setPointerCapture(gunPointer)
  trigger16.classList.add('pressed')
  trip.assistShot=true;fireInput.tap=fireInput.held=true
@@ -40,7 +40,7 @@ function lock16(p,targets){
  const v=new V()
  for(const {o,h} of targets){
  if(o.block||o.id===5||o.hp<=0)continue
- v.set(o.x,h*.53,o.z).project(camera)
+ v.set(o.x,h*.53+(o.base||0),o.z).project(camera)
  if(Math.abs(v.z)>1||Math.abs(v.x)>.84||Math.abs(v.y)>.82)continue
  const score=dist(o,p)+42*Math.abs(v.x)+17*Math.abs(v.y)-(o.id>=6||o.raider?110:0)-(o===p.locked?8:0)
  if(score<best){best=score;mark=o;fireInput.aim.set(v.x,v.y)}

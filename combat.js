@@ -28,7 +28,7 @@ function startCombat(p){
  cyl(gun,rubber,side*.13,0,.53,.059,.9,'z')
  cyl(gun,chrome,side*.13,0,.94,.077,.16,'z')
  }
- p.battle={root,gun,blocks:new Map(),warnings:[],next:0,reload:0,hit:0,guards:false}
+ p.battle={root,gun,shots:[],blocks:new Map(),warnings:[],next:0,reload:0,hit:0,guards:false}
 }
 function stopCombat(p){
  releaseFire();canvas.style.cursor=''
@@ -53,6 +53,7 @@ function strike(p,o,amount,point){
  wreck.castShadow=false
  return
  }
+ if(o.id===5)debris30(p,o.x,(o.base||0)+.8,o.z,0xffac44,10)
  if(o.boss)say(p.arena.mode?o.guard+' 击破 · 恢复 15 耐久':'巨兽击破！+450 金币 · +6 零件',3)
  else if(o.guard){o.aura.visible=false;p.parts+=2;say(o.guard+' 已解除变身　+2 零件',2)}
  toss(o,Math.sign(o.x-p.x))
@@ -110,6 +111,7 @@ function monsterTick(p,dt){
  o.x+=(p.x-o.x)*dt*4/d;o.z+=(p.z-o.z)*dt*4/d
  }
  }
+ if(o.evade>p.t&&o.id>=6&&!o.boss){o.x+=Math.cos(p.a)*dt*4;o.z+=Math.sin(p.a)*dt*4}
  const reach=o.raider?47:o.guard?82:32
  if(o.ice>p.t||d>reach)continue
  o.attack??=p.t+1.3
@@ -122,14 +124,18 @@ function monsterTick(p,dt){
  warningShot(p,o,x,z)
  if(rage)for(const s of [-1,1])warningShot(p,o,x+6*s*Math.cos(p.a),z+6*s*Math.sin(p.a),.28)
  }
+ updateWarnings35(p)
+}
+function updateWarnings35(p){
+ const b=p.battle
  for(let i=b.warnings.length-1;i>=0;i--){
  const w=b.warnings[i],o=w.source,t=Math.max(0,(p.t-w.t)/1.22)
- w.orb.position.set(o.x+(w.x-o.x)*t,3*(1-t)+7*Math.sin(PI*t),o.z+(w.z-o.z)*t)
+ w.orb.position.set(o.x+(w.x-o.x)*t,(o.base||0)*(1-t)+p.ground*t+3*(1-t)+7*Math.sin(PI*t),o.z+(w.z-o.z)*t)
  w.mark.scale.setScalar(1+.06*Math.sin(22*t))
  if(t<1&&!o.fly&&!o.wreck)continue
  b.root.remove(w.mark,w.orb);b.warnings.splice(i,1)
  if(o.fly||o.wreck)continue
- blast(w.x,1,w.z,0xff5525,1.5)
+ blast(w.x,p.ground+1,w.z,0xff5525,1.5)
  if(dist(p,w)<4.5&&p.y<1.8&&p.t>=Math.max(p.shield,p.hit)){
  p.hits++;p.hp-=Math.max(3,(o.id===6?12:8)-p.mods[2]);p.hit=p.t+.7;p.bump=p.t;p.kick=1
  if(o.boss)curse20(p,o);else say('遭到怪物攻击！驶离红圈',1.6);roadSound(true,true)
@@ -148,6 +154,7 @@ function combatTargets(p){
  const horizontal=Math.abs(Math.sin(o.a))>.7
  list.push({o,h,dx:horizontal?half:width,dz:horizontal?width:half})
  }
+ if(p.real)return list
  for(const tile of city.children){
  if(tile.name!=='tile'||!tile.visible)continue
  const area=tile.getObjectByName('neighborhood')
@@ -171,6 +178,7 @@ function combatFrame(p){
  camera.updateMatrixWorld()
  const b=p.battle,aim=fireInput.aim,raycaster=new T.Raycaster()
  const targets=combatTargets(p)
+ advance35(p,targets)
  if(settings30.aim&&(gunPointer!==null||p.assistShot||p.assistBeam))lock16(p,targets)
  const automatic=fire30(p,targets)
  p.assistShot=false
@@ -181,11 +189,11 @@ function combatFrame(p){
  if(sight.width!==w||sight.height!==h){sight.width=w;sight.height=h}
  c.clearRect(0,0,w,h);c.textAlign='center';c.font='bold 12px sans-serif'
  let nearest=145,hit=null
- if(ray.direction.y<0)nearest=Math.min(nearest,-ray.origin.y/ray.direction.y)
+ if(ray.direction.y<0)nearest=Math.min(nearest,(p.ground-ray.origin.y)/ray.direction.y)
  const box3=new T.Box3(),v=new V()
  for(const target of targets){
  const {o,h,dx,dz}=target
- box3.min.set(o.x-dx,0,o.z-dz);box3.max.set(o.x+dx,h,o.z+dz)
+ box3.min.set(o.x-dx,o.base||0,o.z-dz);box3.max.set(o.x+dx,h+(o.base||0),o.z+dz)
  if(ray.intersectBox(box3,v)){
  const d=v.distanceTo(ray.origin)
  if(d<nearest){nearest=d;hit=o}
@@ -204,26 +212,7 @@ function combatFrame(p){
  const muzzle=b.gun.localToWorld(new V(0,0,1))
  fireFeedback(p,cannon,muzzle,end)
  blast(muzzle.x,muzzle.y,muzzle.z,0xffb943,cannon ? .38 : .11)
- const tracer=rod(city,solid(cannon?0xff8821:0xffef88),muzzle.toArray(),end.toArray(),cannon?.128:.035)
- fx.push({obj:tracer,t:0,duration:cannon?.15:.065})
- blast(end.x,end.y,end.z,cannon?0xff9b34:0xffdf77,cannon?1.7:.18)
- if(hit){strike(p,hit,cannon?145:current().visual30===1?22:15,end);if(hit.hp>0)playEffect('hit',.28,hit);b.hit=p.t+.11}
- if(!cannon)stormHit25(p,hit,end,false)
- if(cannon){
- debris30(p,end.x,end.y,end.z,0xf8a143,8)
- const radius=10+p.run.mods[1]*2
- for(const {o,h,dx,dz} of targets){
- if(o===hit)continue
- const d=Math.hypot(Math.max(0,Math.abs(end.x-o.x)-dx),Math.max(0,Math.abs(end.z-o.z)-dz),Math.max(0,end.y-h))
- if(d<radius)strike(p,o,Math.round(150*(1-d/radius)))
- }
- shockwave(p,end,radius)
- stormHit25(p,hit,end,true)
- if(p.arena.powers.gravity)vortex20(p,end)
- if(p.run.salvo>=3){scoreRun(p,'一炮三杀',500,35);slowTime(p,.85)}
- p.run.salvo=null
- playEffect('cannon',.8)
- }else playEffect('burst',.35)
+ launch35(p,muzzle,end,cannon)
  }
  const occupied=[]
  targets.sort((a,b)=>Number(b.o===hit)-Number(a.o===hit)||Number(!!b.o.guard)-Number(!!a.o.guard)||dist(a.o,p)-dist(b.o,p))
@@ -232,7 +221,7 @@ function combatFrame(p){
  const active=o===hit
  const tx=o.block?clamp(p.x,o.x-dx+2,o.x+dx-2):o.x
  const tz=o.block?clamp(p.z,o.z-dz+2,o.z+dz-2):o.z
- v.set(tx,o.block?Math.min(height,6):height+.45,tz)
+ v.set(tx,o.block?Math.min(height,6):height+.45+(o.base||0),tz)
  if(active&&o.block)v.copy(end)
  v.project(camera)
  if(Math.abs(v.z)>1||Math.abs(v.x)>1||Math.abs(v.y)>1)continue
