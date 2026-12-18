@@ -2,7 +2,7 @@
 const beasts20=[
  ['秦淮河','秦淮水怪','涌浪打滑',0x34dfff],
  ['中华门','石甲巨兽','落石封路',0xf39241],
- ['新街口','霓虹机械巨人','电磁过热',0xed59ff],
+ ['新街口','霓虹机械巨人','电磁干扰',0xed59ff],
  ['夫子庙','百灯妖王','灯灵围攻',0xff3333],
  ['龙蟠中路','地底蠕虫','钻地突袭',0x9cea57],
  ['学校','超级作业怪','试卷干扰',0xffe893],
@@ -10,13 +10,13 @@ const beasts20=[
 ]
 const modes20=[
  ['rescue','末日救援','四站救援 · 管理燃油，收集基地物资','人'],
- ['boss','异兽连战','击破七只异兽，每轮选强化','只'],
+ ['boss','异兽连战','连续击破七只异兽','只'],
  ['survive','末日求生','车流中抵挡不断增援的怪群','秒'],
  ['smash','疯狂破坏','180 秒内击毁车辆、异兽和建筑','分'],
  ['race','极速通勤','禁用武器，最快完成两站接送','秒'],
  ['week','一命七天','连续接送，每天继承剩余耐久','天'],
  ['bounce','欢乐物理','低重力、弹力碰撞，挑战漂移距离','米'],
- ['day','日常接送','选路出发，途中获得强化',''],
+ ['day','日常接送','选路出发，自由驾驶',''],
  ['free','南京自由行','进入秦淮实景，自选目的地','']
 ]
 const forms20=['法兰西重炮','白色闪电','黑色堡垒']
@@ -29,7 +29,7 @@ function menu20(){
  if(trip||leaving||inspectMode||modal.open)return
  const book=ledger20()
  modal.className='arena20'
- modal.innerHTML='<div class="shophead"><h2>南京末日狂飙 <small>V25.0</small></h2><button class="secondary">返回车库</button></div><p>当前觉醒 · '+forms20[state.car]+'　按 U 变形，按 Y 呼叫家人支援</p><div class="modes20"></div><h3>异兽图鉴　'+book.beasts.length+' / 7</h3><div class="dex20"></div><p>成就　'+(book.badges.join(' · ')||'击破异兽、完成三次强化或七日接送解锁')+'</p>'
+ modal.innerHTML='<div class="shophead"><h2>南京末日狂飙 <small>V25.0</small></h2><button class="secondary">返回车库</button></div><p>当前觉醒 · '+forms20[state.car]+'　按 U 变形，按 Y 呼叫家人支援</p><div class="modes20"></div><h3>异兽图鉴　'+book.beasts.length+' / 7</h3><div class="dex20"></div><p>成就　'+(book.badges.join(' · ')||'击破异兽或完成七日接送解锁')+'</p>'
  modal.querySelector('button').onclick=()=>modal.close()
  const hub=document.createElement('button')
  hub.className='base25';hub.textContent='末日基地 · 新车与家人技能';hub.onclick=hub25
@@ -101,7 +101,7 @@ function finish20(p,won=false){
  const coins=Math.min(1200,Math.floor(p.run.points/15)+(won?250:0)+a.kills*40)
  state.coins+=coins;money();save()
  const back=()=>{clearTrip();menu20()}
- popup(name+' · '+(p.storm.empty?'燃油耗尽 · ':'')+(valid?result+unit:'未完成'),(record?'个人新纪录！　':'')+'奖励 '+coins+' 金币\n'+(again?'次日耐久 '+Math.ceil(p.hp)+'% · 可回库后续玩':'本局强化 '+a.rank+' 次　最高连击 '+p.run.best),[[again?'下一天':'再来一次',()=>{clearTrip();initTrip(0,false,id)}],['挑战大厅',back],['返回车库',clearTrip]])
+ popup(name+' · '+(p.storm.empty?'燃油耗尽 · ':'')+(valid?result+unit:'未完成'),(record?'个人新纪录！　':'')+'奖励 '+coins+' 金币\n'+(again?'次日耐久 '+Math.ceil(p.hp)+'% · 可回库后续玩':'最高连击 '+p.run.best),[[again?'下一天':'再来一次',()=>{clearTrip();initTrip(0,false,id)}],['挑战大厅',back],['返回车库',clearTrip]])
  report25(p,coins)
 }
 function checkpoint20(p){
@@ -269,7 +269,7 @@ function curse20(p,o){
  const i=o.variant
  if(i===0)p.slick=p.t+3
  if(i===1)for(const j of [-1,1])spawn(...wavePosition(p,17,j*3),5,p.a)
- if(i===2){p.run.heat=100;p.run.overheat=true}
+ if(i===2){p.slick=p.t+2}
  if(i===4)p.jump=p.t
  if(i===5)p.arena.paper=p.t+2.5
  if(i===6){p.t+=4;p.arena.energy=Math.max(0,p.arena.energy-25)}
@@ -327,7 +327,7 @@ function encounter20(p){
  const effects={
  jump:()=>p.jump=t,bounce:()=>{p.jump=t;p.boost=t+4},boost:()=>p.boost=t+9,heavy:()=>a.heavy=t+7,
  wind:()=>p.sway=4,freeze:()=>a.freeze=t+4,big:()=>p.big=t+7,shield:()=>p.shield=t+8,
- heat:()=>{p.run.overheat=true;p.run.heat=100},fix:()=>{p.hp=Math.min(100,p.hp+24);p.flat=null},
+ heat:()=>{p.slick=p.t+2},fix:()=>{p.hp=Math.min(100,p.hp+24);p.flat=null},
  scan:()=>p.scan=t+18,dark:()=>a.dark=t+4,paper:()=>a.paper=t+2,ice:()=>p.slick=t+3,nitro:()=>p.charge=100,
  bond:()=>a.bond=100,core:()=>a.energy=100,moon:()=>{a.moon=t+8;p.jump=t},saw:()=>p.run.saw=t+7,
  auto:()=>{p.auto=true;p.scan=t+7},slow:()=>slowTime(p,3),reset:()=>{p.cd.fill(0);p.run.cd={}}
@@ -345,10 +345,6 @@ function progress20(p,dt){
  if(k.nitro&&!(a.nitro>p.t)){p.charge=100;a.nitro=p.t+12}
  evolve20(p)
  if(p.t>=a.eventAt&&p.v>2&&a.mode!=='boss')encounter20(p)
- if((a.mode!=='boss'&&a.next<=p.meters+r.points*.24)||!a.next){
- a.next=p.meters+r.points*.24+400+a.rank*90
- draft20(p)
- }
 }
 function hud20(p){
  const a=p.arena
@@ -364,7 +360,7 @@ function hud20(p){
  if(!mode)return
  const info={rescue:'末日救援',boss:'异兽 '+a.kills+'/7 · '+(beasts20[p.run.boss?.variant]?.[0]||'备战'),smash:Math.ceil(180-a.timer)+' 秒 · '+a.score+' 分',survive:'第 '+a.wave+' 波 · '+Math.floor(a.timer)+' 秒',bounce:'漂移 '+Math.floor(p.driftTotal)+' 米',week:'第 '+ledger20().week?.day+' 天',race:'计时 '+a.timer.toFixed(1)+' 秒'}
  if(mode==='boss'){
- $('dest').innerHTML='<b class="gold">'+info[mode]+'</b><br>强化 '+a.rank+' · 击破 '+a.kills+' 只'
+ $('dest').innerHTML='<b class="gold">'+info[mode]+'</b><br>击破 '+a.kills+' 只'
  return
  }
  const title=$('dest').querySelector('b')

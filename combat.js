@@ -191,7 +191,7 @@ function combatFrame(p){
  b.gun.lookAt(end)
  beamShot(p,ray,targets)
  const cannon=fireInput.shell&&p.t>=b.reload
- const shoot=(fireInput.held||fireInput.tap)&&p.t>=b.next&&!p.run.overheat
+ const shoot=(fireInput.held||fireInput.tap)&&p.t>=b.next
  fireInput.shell=false
  if(cannon||shoot){
  if(cannon)b.reload=p.t+2-.25*p.run.mods[1]

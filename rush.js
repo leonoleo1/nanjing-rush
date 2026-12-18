@@ -1,7 +1,7 @@
 'use strict'
 // Scores, timers and pursuit actors belong to this trip. Only equipment and records persist.
 const tuning=[
- ['冷却机匣','降低机枪热量，提高射速'],['高爆弹仓','扩大火炮冲击范围，缩短装填'],['聚能透镜','加快激光蓄力，提升贯穿伤害'],['制导芯片','每级增加一个导弹锁定目标']
+ ['冷却机匣','提高机枪射速'],['高爆弹仓','扩大火炮冲击范围，缩短装填'],['聚能透镜','加快激光蓄力，提升贯穿伤害'],['制导芯片','每级增加一个导弹锁定目标']
 ]
 const rushRanks=['D','C','B','A','S','SS','SSS']
 function rankIndex(p){return [250,650,1300,2200,3600,5500].filter(n=>p.run.points>=n).length}
@@ -338,8 +338,8 @@ function runTick(p,dt){
  say(p.arena.mode==='boss'?'巨兽即将重新追上你！':'已甩开巨兽 · 12 秒后可按 H 再战',2)
  }
  const b=p.battle
- r.heat=Math.max(0,r.heat-dt*(r.overheat?42:fireInput.held?5:29))
- if(r.overheat&&r.heat<=15)r.overheat=false
+
+
  r.saws.visible=p.t<r.saw
  if(r.saws.visible){
  r.saws.position.set(p.x+Math.sin(p.a)*2.6,p.y+.63,p.z-Math.cos(p.a)*2.6)
@@ -420,8 +420,8 @@ function fireFeedback(p,cannon,muzzle,end){
  p.sway-=1.5*(dir.x*Math.cos(p.a)+dir.z*Math.sin(p.a))
  quip(p,'fire')
  }else{
- r.heat=Math.min(100,r.heat+[7.2,6.3,5.4][r.mods[0]]*(p.arena.powers.rapid?.5:1))
- if(r.heat>=100)r.overheat=true
+
+
  const shell=cyl(city,0xe8ac45,...muzzle.toArray(),.035,.14)
  fx.push({obj:shell,t:0,duration:.72,fragment:new V(3*Math.cos(p.a),2,3*Math.sin(p.a))})
  }
@@ -511,12 +511,12 @@ function drawRush(p,c,w,h,x,y){
  c.fillStyle='#fa4f42';c.fillRect((w-bw)/2+6,by+21,(bw-12)*boss.hp/920,5)
  }
  const ready=b.reload<=p.t
- if(r.heat||r.charging!=null){
- c.lineWidth=3;c.strokeStyle=r.charging!=null?'#58f4ff':r.heat>75?'#ff583f':'#fdd563'
- c.beginPath();c.arc(x,y,21,-PI/2,-PI/2+tau*(r.charging!=null?beamCharge(p):r.heat/100));c.stroke()
+ if(r.charging!=null){
+ c.lineWidth=3;c.strokeStyle='#58f4ff'
+ c.beginPath();c.arc(x,y,21,-PI/2,-PI/2+tau*beamCharge(p));c.stroke()
  }
- if(r.overheat||!ready||r.charging!=null){
- const label=r.charging!=null?'蓄力 '+Math.floor(beamCharge(p)*100)+'%':r.overheat?'机枪过热':'装填 '+(b.reload-p.t).toFixed(1)+'s'
+ if(!ready||r.charging!=null){
+ const label=r.charging!=null?'蓄力 '+Math.floor(beamCharge(p)*100)+'%':'装填 '+(b.reload-p.t).toFixed(1)+'s'
  card(x-42,y+26,84,22);c.fillStyle='#fff';c.fillText(label,x,y+41)
  }
  let n=0
