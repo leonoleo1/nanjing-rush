@@ -121,6 +121,7 @@ function fit(p,i){
  const g=group(p);g.name='modules'
  let s=specs[i],v=state.vehicles[i],h=s.h
  evolutionKit(g,i,v,s)
+ kit30(g,i,v,s)
  for(let [n,id] of v.slots.entries()){
  let x=(n-(v.slots.length-1)/2)*.34
  let a=group(g,x,h+.064,s.top-.46)

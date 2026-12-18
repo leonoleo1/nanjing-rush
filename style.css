@@ -262,3 +262,9 @@ body:has(#lobby[hidden]) #arena20,.inspect #arena20,.leaving #arena20{display:no
 .news25 button:last-child{background:#344764;color:#fff}
 @media(max-width:480px){.news25 button{font-size:13px;padding:10px 8px}#arena20{font-size:12px;padding:6px 4px}}
 
+#control30{background:#20354d;border:1px solid #66829c;border-radius:7px;padding:5px;color:#d5f1ff;white-space:nowrap}
+body:has(#lobby[hidden]) #control30{display:none}
+#feedback30{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);font:bold italic clamp(20px,4vw,42px) sans-serif;color:#ffda55;text-shadow:0 3px 4px #132237;pointer-events:none}
+#hud::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--speed30,0);background:repeating-conic-gradient(from 12deg at 50% 50%,transparent 0deg 19deg,#d5efff66 20deg 20.5deg,transparent 21deg 30deg);mask-image:radial-gradient(transparent 0 55%,black 85%)}
+#touch button{min-height:calc(45px * var(--touch30,1))}
+@media(max-width:480px){#control30{font-size:11px;padding:4px}#arena20{font-size:11px}}

@@ -10,6 +10,7 @@ function scoreRun(p,label,points,energy=0){
  r.chain=p.t<r.until?r.chain+1:1
  r.until=p.t+6;r.best=Math.max(r.best,r.chain)
  const gain=Math.round(points*Math.min(3,1+.25*(r.chain-1))*(p.meters-r.clean>=200?2:1))
+ if(r.chain===3||r.chain===10)announce30(p,r.chain===3?'三连击':'火力风暴')
  r.points+=gain;r.toast=label+'  +'+gain;r.flash=p.t+2.1
  p.charge=Math.min(100,p.charge+energy)
 }

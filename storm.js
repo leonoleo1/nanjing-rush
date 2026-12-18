@@ -125,10 +125,10 @@ function stormHit25(p,target,point,cannon){
 
 
 function disaster25(p){
- const s=p.storm,kind=s.disaster++%3,[x,z]=wavePosition(p,40,2)
+ const s=p.storm,kind=s.disaster++%4,[x,z]=wavePosition(p,40,2)
  const root=group(p.battle.root,x,0,z)
  const d=s.hazard={kind,x,z,root,start:p.t,pieces:[],...roadFrame(p.a)}
- say(['龙卷风过境 · 炮击风眼点燃旋风','陨石雨 · 躲开橙圈','地震 · 留意路面裂缝'][kind],3)
+ say(['龙卷风过境 · 炮击风眼点燃旋风','陨石雨 · 躲开橙圈','地震 · 留意路面裂缝','机械舰队 · 躲避空袭'][kind],3)
  if(kind===0){
  const cone=mesh(root,cached(geos,'twister25',()=>new T.CylinderGeometry(6.65,.55,17,13,5,true)),cached(mats,'twister25',()=>new T.MeshLambertMaterial({color:0x587287,transparent:true,opacity:.68,side:T.DoubleSide,depthWrite:false})),0,8.5,0)
  d.cone=cone
@@ -143,6 +143,11 @@ function disaster25(p){
  const rock=mesh(root,cached(geos,'meteor25',()=>new T.IcosahedronGeometry(1.46,0)),solid(0xff6e25),u-x,38,v-z)
  d.pieces.push({mark,rock,x:u,z:v,when:p.t+2+j*.76})
  }
+ }else if(kind===3){
+ const ship=group(root,0,13,0)
+ box(ship,0x293f55,0,0,0,11,2,7,.4)
+ for(const side of [-1,1])box(ship,cyan,side*4,-.9,0,1.5,.3,5)
+ for(let j=0;j<3;j++)pursue25(p,4)
  }else{
  root.rotation.y=-p.a
  for(let j=0;j<32;j++){
@@ -178,6 +183,9 @@ function weather25(p,dt){
  if(dist(m,p)<5)impact(20,.9,{dx:m.x-p.x,dz:m.z-p.z})
  for(const o of actors)if(o.id!==8&&dist(m,o)<6)strike(p,o,90)
  }
+ }else if(d.kind===3){
+ d.root.position.y=Math.sin(t*2)*1.8
+ if(t>2&&!(d.fired>p.t)){d.fired=p.t+1.5;const q=actors.find(o=>o.pursuer&&!o.fly&&!o.wreck);if(q)warningShot(p,q,p.x,p.z)}
  }else{
  p.roll+=.004*Math.sin(33*t)
  const u=(p.x-d.x)*d.dx+(p.z-d.z)*d.dz,v=(p.z-d.z)*d.dx-(p.x-d.x)*d.dz

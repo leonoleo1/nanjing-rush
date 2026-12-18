@@ -47,6 +47,8 @@ function strike(p,o,amount,point){
  if(o.id<5){damageTraffic(p,o,amount,point);return}
  if(o.hp)return
  if(o.block){
+ break30(p,o)
+ if(o.prop)return
  const wreck=box(p.battle.root,0x27262e,o.x,o.height/2,o.z,o.width+.45,o.height+.2,o.depth+.45)
  wreck.castShadow=false
  return
@@ -157,9 +159,11 @@ function combatTargets(p){
  const key=x+','+z,blocks=p.battle.blocks
  if(!blocks.has(key))blocks.set(key,{x,z,block:true,height:a.h,width:c?a.w:32,depth:c?32:a.w,hp:360,maxHP:360})
  const o=blocks.get(key)
+ if(o.hp<=0)continue
  list.push({o,h:a.h,dx:o.width/2,dz:o.depth/2})
  }
  }
+ propTargets30(p,list)
  return list
 }
 
@@ -167,7 +171,8 @@ function combatFrame(p){
  camera.updateMatrixWorld()
  const b=p.battle,aim=fireInput.aim,raycaster=new T.Raycaster()
  const targets=combatTargets(p)
- if(gunPointer!==null||p.assistShot||p.assistBeam)lock16(p,targets)
+ if(settings30.aim&&(gunPointer!==null||p.assistShot||p.assistBeam))lock16(p,targets)
+ const automatic=fire30(p,targets)
  p.assistShot=false
  if(p.run.charging==null)p.assistBeam=false
  raycaster.setFromCamera(aim,camera)
@@ -191,7 +196,7 @@ function combatFrame(p){
  b.gun.lookAt(end)
  beamShot(p,ray,targets)
  const cannon=fireInput.shell&&p.t>=b.reload
- const shoot=(fireInput.held||fireInput.tap)&&p.t>=b.next
+ const shoot=(fireInput.held||fireInput.tap||automatic)&&p.t>=b.next
  fireInput.shell=false
  if(cannon||shoot){
  if(cannon)b.reload=p.t+2-.25*p.run.mods[1]
@@ -202,9 +207,10 @@ function combatFrame(p){
  const tracer=rod(city,solid(cannon?0xff8821:0xffef88),muzzle.toArray(),end.toArray(),cannon?.128:.035)
  fx.push({obj:tracer,t:0,duration:cannon?.15:.065})
  blast(end.x,end.y,end.z,cannon?0xff9b34:0xffdf77,cannon?1.7:.18)
- if(hit){strike(p,hit,cannon?(p.arena.powers.shell?240:145):15,end);if(hit.hp>0)playEffect('hit',.28,hit);b.hit=p.t+.11}
+ if(hit){strike(p,hit,cannon?145:current().visual30===1?22:15,end);if(hit.hp>0)playEffect('hit',.28,hit);b.hit=p.t+.11}
  if(!cannon)stormHit25(p,hit,end,false)
  if(cannon){
+ debris30(p,end.x,end.y,end.z,0xf8a143,8)
  const radius=10+p.run.mods[1]*2
  for(const {o,h,dx,dz} of targets){
  if(o===hit)continue

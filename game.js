@@ -84,7 +84,7 @@ function workshop(n=0){
  const v=current(),s=specs[state.car],cost=Math.ceil(v.damage*[1,1.3,1.7][state.car]*(state.home.level?.5:1))
  money()
  modal.className='shop'
- modal.innerHTML='<div class="shophead"><h2>'+s.name+' · 改装</h2><b>金币 '+state.coins+'　零件 '+state.parts+'</b><button aria-label="关闭" class="close">×</button></div><div class="tabs">'+['装备库','性能升级','维修','火力升级'].map((a,i)=>'<button class="'+(n===i?'active':'')+'">'+a+'</button>').join('')+'</div>'
+ modal.innerHTML='<div class="shophead"><h2>'+s.name+' · 改装</h2><b>金币 '+state.coins+'　零件 '+state.parts+'</b><button aria-label="关闭" class="close">×</button></div><div class="tabs">'+['装备库','性能升级','维修','火力升级','外观套件'].map((a,i)=>'<button class="'+(n===i?'active':'')+'">'+a+'</button>').join('')+'</div>'
  modal.querySelector('.close').onclick=()=>modal.close()
  modal.querySelectorAll('.tabs button').forEach((b,i)=>b.onclick=()=>{modal.scrollTop=0;workshop(i)})
  function line(name,desc,ic,label,fn,highlight){
@@ -98,8 +98,9 @@ function workshop(n=0){
  }
  let full=v.slots.length>=capacity()
  let info=document.createElement('div');info.className='shopinfo'
- info.textContent=[full?'装备槽已满，请先卸下装备。':'购买即安装，数字键按安装顺序使用。当前 '+v.slots.length+' / '+capacity()+' 槽',evolved()?'已解锁 '+evoName[state.car]:'六项升满解锁 '+evoName[state.car]+' · '+['悬浮避开积水和路障','极速提高 40%','重装车体自动清障'][state.car],'当前耐久 '+Math.ceil(100-v.damage)+'% · 每次出发至少恢复到 60%','每辆车独立升级 · 武器默认可用 · 最高 Lv.2'][n]
+ info.textContent=[full?'装备槽已满，请先卸下装备。':'购买即安装，数字键按安装顺序使用。当前 '+v.slots.length+' / '+capacity()+' 槽',evolved()?'已解锁 '+evoName[state.car]:'六项升满解锁 '+evoName[state.car]+' · '+['悬浮避开积水和路障','极速提高 40%','重装车体自动清障'][state.car],'当前耐久 '+Math.ceil(100-v.damage)+'% · 每次出发至少恢复到 60%','每辆车独立升级 · 武器默认可用 · 最高 Lv.2','每辆车独立安装外观套件'][n]
  modal.append(info)
+ if(n===4)shop30()
  if(n===0)gear.forEach(([name,ic,price,cool,desc],i)=>{
  let own=v.own.includes(i),slot=v.slots.indexOf(i)
  line(name,desc+' 冷却 '+(own?cooldown(i):cool)+' 秒',ic,slot>=0?'卸下 '+(slot+1):own?'安装':price+' 金币',slot>=0?()=>v.slots.splice(slot,1):full||(!own&&price>state.coins)?null:()=>{if(!own){v.own.push(i);state.coins-=price}v.slots.push(i)},slot<0&&!full)

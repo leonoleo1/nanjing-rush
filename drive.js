@@ -141,7 +141,7 @@ function hud(n){
  else if(p.night)nightHUD(p,n)
  else $('dest').innerHTML='<b class="gold">'+(p.roam?roamStatus(p):p.stage===2?'自由探索':clockTime()+'　'+['07:30','08:00'][p.stage]+' 前')+'</b><br>'+(p.stage<2?stops[p.stage][2]:p.goal[2])+'　'+Math.ceil(remaining(p))+' m<br><small>'+(p.goal[3]?p.goal[2]+' '+Math.ceil(n.distance)+' m':Math.abs(n.err)>2.6?'请掉头':Math.abs(n.err)>.47?n.err>0?'向右转':'向左转':'直行 '+Math.ceil(n.turn)+' m')+'</small>'
  $('bubble').hidden=p.t>p.speech
- drawMeters(p);hud20(p);hud25(p)
+ drawMeters(p);hud20(p);hud25(p);frame30(p)
  tyreButton.hidden=!p.flat
  $('navMode').textContent='辅助转向 '+(p.auto?'开':'关')
  Array.from($('abilities').children).forEach((b,i)=>{b.disabled=p.cd[i]>0;b.lastChild.textContent=b.disabled?Math.ceil(p.cd[i])+'s':''})
@@ -311,6 +311,7 @@ function impact(amount,severity=1,contact=null){
  if(p.t<p.hit||p.t<p.shield)return
  if(p.arena?.mode==='bounce'){p.jump=p.t;p.sway+=Math.sign(p.turn||1)*4;amount*=.25}
  if(p.storm?.van===1)amount*=.68
+ if(current().visual30===3)amount*=.72
  highlight25(p,2)
  p.hits++;p.hit=p.t+1.3
  const force=contact?severity:clamp(severity,.06,1)*clamp(Math.abs(p.v)/15,.3,1)

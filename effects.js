@@ -205,11 +205,12 @@ function resolveBump(p,o){
  if(closing>.6||Math.abs(tangent)>1.5){
  impact(14,force,{scrape,dx,dz})
  const loss=(ix*fx+iz*fz)/mass
- p.v-=Math.sign(p.v)===Math.sign(loss)?Math.sign(loss)*Math.min(Math.abs(loss),Math.abs(p.v)*.63):loss
+ p.v-=Math.sign(p.v)===Math.sign(loss)?Math.sign(loss)*Math.min(Math.abs(loss),Math.abs(p.v)*.47):loss
  p.sway=clamp(p.sway-(ix*Math.cos(p.a)+iz*Math.sin(p.a))/mass,-4,4)
  if(state.car===0)p.sway*=.76
  p.yaw+=clamp((dx*iz-dz*ix)*.034/mass,-.58,.58)
- strike(p,o,Math.ceil(force*59))
+ strike(p,o,Math.ceil(force*(current().visual30===2?125:84)))
+ if(closing>10){debris30(p,p.x+dx*.5,1,p.z+dz*.5,0xffb151,7);announce30(p,'重装突破')}
  }
  const spin=clamp((dz*ix-dx*iz)*.09/other,-2.4,2.4)
  if(!o.slide)p.cleared++

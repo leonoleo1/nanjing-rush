@@ -29,7 +29,7 @@ function menu20(){
  if(trip||leaving||inspectMode||modal.open)return
  const book=ledger20()
  modal.className='arena20'
- modal.innerHTML='<div class="shophead"><h2>南京末日狂飙 <small>V25.0</small></h2><button class="secondary">返回车库</button></div><p>当前觉醒 · '+forms20[state.car]+'　按 U 变形，按 Y 呼叫家人支援</p><div class="modes20"></div><h3>异兽图鉴　'+book.beasts.length+' / 7</h3><div class="dex20"></div><p>成就　'+(book.badges.join(' · ')||'击破异兽或完成七日接送解锁')+'</p>'
+ modal.innerHTML='<div class="shophead"><h2>南京极速狂暴 <small>V30.0</small></h2><button class="secondary">返回车库</button></div><p>当前觉醒 · '+forms20[state.car]+'　按 U 变形，按 Y 呼叫家人支援</p><div class="modes20"></div><h3>异兽图鉴　'+book.beasts.length+' / 7</h3><div class="dex20"></div><p>成就　'+(book.badges.join(' · ')||'击破异兽或完成七日接送解锁')+'</p>'
  modal.querySelector('button').onclick=()=>modal.close()
  const hub=document.createElement('button')
  hub.className='base25';hub.textContent='末日基地 · 新车与家人技能';hub.onclick=hub25
